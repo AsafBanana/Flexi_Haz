@@ -6,6 +6,25 @@ The format follows the principles of Keep a Changelog. Version numbers follow se
 
 ## [Unreleased]
 
+### Release preparation (since 0717ae1)
+
+Every change made while preparing the PyPI release, relative to upstream commit `0717ae1`.
+Each entry says what changed, why, which test proves it, and whether results change.
+
+#### Added (tests)
+
+- **Golden regression test** (`tests/test_golden.py`, `tests/_golden_cases.py`, `tests/make_golden.py`,
+  `tests/data/golden_data.npz`, `tests/data/golden_v0_1.json`).
+  - Why: lock the package's numerical output on the unmodified code before any fix, so later changes
+    cannot move results silently.
+  - How: refits three small cases on a stored 200-subject dataset and compares with outputs recorded on
+    `0717ae1`. The cases are FlexiHaz with Z, FlexiHaz without Z, and `model_type="zhong"`. The compared
+    outputs are θ̂, SE, 95% CI, the Cox warm-start θ, and survival or hazard on a 3×5 grid.
+  - Tolerances are the same on every machine: θ̂ ±0.01, SE ±5%, CI ±0.02, survival ±0.01, hazard ±2%.
+  - The data files are small test fixtures and are not part of the installed package.
+  - Adds about 10 s to `pytest`.
+  - Results change: no (tests only).
+
 ### Added
 
 - `n_restarts` and `restart_selection` options for `FlexiHazardModel`: fit several networks and keep the one with the lowest validation loss or the efficient score closest to zero, with per-restart diagnostics in `restart_results_`.
