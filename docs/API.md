@@ -185,6 +185,8 @@ The returned dictionary contains `theta_hat` and, when covariance estimation is 
 
 ## `tune_flexihaz`
 
+Requires optuna, which is an optional extra: `pip install "flexihaz[tune]"`.
+
 ```python
 result = tune_flexihaz(
     T,
@@ -223,7 +225,15 @@ Do not include `patience`, `max_epochs`, `compute_theta_variance`, `refine_theta
 
 ## Package exceptions
 
-The current package defines:
+All three are importable from the top level (`from flexihaz import NotFittedError`)
+and from `flexihaz.exceptions`.
 
-- `InputValidationError`
-- `NotFittedError`
+- `FlexiHazError`: base class of the package's own errors. Catch it to handle any
+  error that FLEXI-Haz raises on purpose.
+- `InputValidationError`: invalid constructor settings or `fit()` inputs (for example
+  mismatched lengths, NaN values, `delta` not in {0, 1}). It is also a `ValueError`.
+- `NotFittedError`: a prediction or model output was requested before `fit()`.
+
+## Version
+
+`flexihaz.__version__` gives the installed version as a string, for example `"0.1.0"`.

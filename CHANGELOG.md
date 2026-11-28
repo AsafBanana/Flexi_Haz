@@ -39,6 +39,79 @@ Each entry says what changed, why, which test proves it, and whether results cha
   - Why: without it, running the tests from the sdist failed with an import error.
   - Verified: the unpacked sdist runs the full suite (78 passed). The wheel is unchanged (31,557 bytes).
   - Results change: no.
+- **License metadata in the PEP 639 format** (`pyproject.toml`): `license = { file = "LICENSE" }`
+  became `license = "MIT"` (an SPDX identifier) plus `license-files = ["LICENSE"]`; the classifier
+  `License :: OSI Approved :: MIT License` was removed; the build requirement was raised from
+  `setuptools>=68` to `setuptools>=77`.
+  - Why: setuptools deprecates the table form and the license classifier, and stops building
+    projects that use them after 2027-02-18. Because `[build-system]` has no upper bound, the build
+    would then break with no change on our side. setuptools 77 is the first version that supports
+    the new fields, and it rejects a license classifier next to them.
+  - The license is unchanged (MIT, same copyright holders). The wheel metadata now has
+    `License-Expression: MIT` and `License-File: LICENSE` instead of the full license text in
+    `License:`, and the LICENSE file is still shipped in the wheel and the sdist.
+  - Verified: `python -m build` (setuptools 84.2.1) no longer prints the `project.license`
+    deprecation warning; `twine check dist/*` passes for both files; `pytest` gives 78 passed (the
+    10 known Optuna warnings, B4). The wheel shrank from 31,557 to 30,919 bytes because the license
+    text is no longer duplicated in `METADATA`.
+  - Results change: no (metadata only).
+- **Dependencies and extras** (`pyproject.toml`, `requirements.txt`, `requirements-dev.txt`,
+  `src/flexihaz/tuning.py`):
+  - `optuna` moved from the core dependencies to a new `[tune]` extra
+    (`pip install "flexihaz[tune]"`). Only `tune_flexihaz` uses it, and it imports optuna inside the
+    function, so `import flexihaz`, `fit()`, prediction and the theta inference do not need it.
+  - `[test]` and `[dev]` now include `optuna`, so the two tuning tests run instead of being skipped
+    (they use `pytest.importorskip("optuna")`). `[dev]` also gains `twine>=6.1`, the first twine
+    version that reads Metadata 2.4 (`License-Expression`).
+  - Removed the `experiments` extra (scikit-survival, tensorflow, matplotlib, jupyter): it installed
+    large packages for code that is not shipped. Nothing is lost: scikit-survival is in
+    `requirements-experiments.txt`, tensorflow and matplotlib are in
+    `experiments/survival_ci/requirements.txt`, and no experiment uses jupyter.
+  - `requirements.txt` keeps `optuna` on purpose: it is the file for working in the repository
+    (experiments, tuning), and now states that it equals `pip install -e ".[tune]"`. Its package list
+    is unchanged, so `requirements-experiments.txt` still provides optuna for Setting 2's
+    `tune_zhong_optuna.py`. `requirements-dev.txt` gains `twine>=6.1`, matching `[dev]`.
+  - The `ImportError` raised by `tune_flexihaz` without optuna now says
+    `pip install "flexihaz[tune]"` (message text only), and the `tune_flexihaz` section of
+    `docs/API.md` says it needs the `[tune]` extra.
+  - Why: a plain `pip install flexihaz` should install only what the estimator needs.
+  - Verified: the wheel metadata lists the six core packages unconditionally and optuna only under
+    `extra == "tune"`, `"test"` and `"dev"`, with no `experiments` extra; `twine check` passes;
+    with optuna blocked, `import flexihaz` works and `tune_flexihaz` raises the new message;
+    `pytest` gives 78 passed with no skips (10 known Optuna warnings, B4).
+  - Results change: no. Installing from the `requirements*.txt` files gives the same packages as
+    before, plus twine for development.
+- **Project URLs** (`pyproject.toml` `[project.urls]`): `Repository` and `Documentation` pointed to
+  `MatanBarTov/FLEXI-Haz`, which stopped on 11 Sep 2026 and lacks the later work. They now point to
+  the canonical repository `AsafBanana/Flexi_Haz` (OPEN-1), with `Homepage`, `Repository`,
+  `Documentation` (`docs/API.md`), `Issues` and `Changelog`.
+  - The `Issues` link returns 404 until Issues are enabled on the repository (asked of Asaf, OPEN-1).
+  - Not changed yet: a `Paper` link and `CITATION.cff` (`repository-code` still points to
+    `MatanBarTov/FLEXI-Haz`). Both wait for the citation target (OPEN-7).
+  - The `blob/main` links show the release files only once `release/v0.1` is merged into `main`.
+  - Verified: the wheel metadata lists the five `Project-URL` entries, none to `MatanBarTov`;
+    `twine check` passes; the build shows no deprecation warning.
+  - Results change: no (metadata only).
+- **`flexihaz.__version__` and top-level exceptions** (`src/flexihaz/__init__.py`,
+  `pyproject.toml`, `docs/API.md`):
+  - `flexihaz.__version__` added. It is the single source of the version: `pyproject.toml` now has
+    `dynamic = ["version"]` and `[tool.setuptools.dynamic] version = { attr = "flexihaz.__version__" }`,
+    so the number is written only in `__init__.py`. setuptools reads it as text, without importing
+    the package. Reading it from the installed metadata instead was rejected, because it fails when
+    the code runs from a source checkout without installing (`FLEXIHAZ_SOURCE_DIR` in the experiments).
+  - `FlexiHazError`, `InputValidationError` and `NotFittedError` are now importable from `flexihaz`
+    and listed in `__all__`. The old path `flexihaz.exceptions` still works.
+  - `docs/API.md`: the exceptions section now lists all three (it omitted `FlexiHazError`), says what
+    each means and where to import it from, and documents `__version__`.
+  - Why: users can catch the package's errors without knowing its internal modules, and check
+    which version they have.
+  - Verified (manual, no new test): the build gives `flexihaz-0.1.0` with `Version: 0.1.0` in the
+    wheel metadata; `flexihaz.__version__` equals `importlib.metadata.version("flexihaz")`;
+    `flexihaz.InputValidationError` catches `FlexiHazardModel(batch_size=0)`,
+    `flexihaz.NotFittedError` catches `predict_hazard` before `fit()`, and both are subclasses of
+    `flexihaz.FlexiHazError`; `twine check` passes; `pytest` gives 78 passed (10 known Optuna
+    warnings, B4).
+  - Results change: no (additions only).
 
 ### Added
 
