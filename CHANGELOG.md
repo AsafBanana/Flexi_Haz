@@ -112,6 +112,36 @@ Each entry says what changed, why, which test proves it, and whether results cha
     `flexihaz.FlexiHazError`; `twine check` passes; `pytest` gives 78 passed (10 known Optuna
     warnings, B4).
   - Results change: no (additions only).
+- **PyPI project page** (`README_PYPI.md`, new; mission 7): a separate README for PyPI, written for
+  pip users. `README.md` (the GitHub front page) is unchanged.
+  - Why: PyPI renders no `$`/`$$` math and cannot follow relative links, and the README's install
+    and survival-CI sections are written for the repository, not for a pip user.
+  - Intro: the README's text, with the formulas in plain Unicode, plus a v0.1 scope paragraph
+    (θ with SE and CI, point predictions; survival-curve CIs planned for v0.2).
+  - Installation: `pip install flexihaz`, Python >= 3.10 and the core dependencies; the `[tune]` extra
+    for `tune_flexihaz`; a note on the CPU build of PyTorch on Linux; installing from source is a link
+    to the repository's Installation section.
+  - Quick start: the README's three examples (partially linear, fully nonparametric, Zhong), code
+    unchanged. The fitted log-hazard is written without hats ("with θ and g replaced by their
+    estimates"), because a combining hat renders beside the letter in many fonts; the Zhong formula is
+    inline code.
+  - Hyperparameter tuning: the README's `tune_flexihaz` example (code unchanged) as its own section,
+    with a sentence on what it does and that it needs the `[tune]` extra.
+  - Documentation and links: absolute GitHub links to the API reference (`docs/API.md`), the source
+    code, the experiments, the survival-curve CI code (TensorFlow, in the repository; planned for the
+    package in v0.2) and the changelog. No Issues link while Issues are disabled (OPEN-1).
+  - License: names the MIT License and links to `LICENSE` on GitHub.
+  - Not yet written: a Citation section, which waits for the citation target (OPEN-7).
+  - `pyproject.toml`: `readme = "README_PYPI.md"` (was `README.md`), so the build puts the new file
+    into the package metadata that PyPI shows.
+  - Verified: `python -m build` (setuptools 84.2.1) succeeds; the wheel `METADATA` and the sdist
+    `PKG-INFO` hold exactly the text of `README_PYPI.md` (`Description-Content-Type: text/markdown`);
+    the sdist ships both `README_PYPI.md` and `README.md`; the description taken from the built wheel,
+    rendered with `readme_renderer[md]` (comrak, as PyPI), has no `$` and no relative links (6 absolute
+    GitHub links, all to files on `main`); `twine check` passes for both files; `pytest` gives 78
+    passed (10 known Optuna warnings, B4). The wheel shrank from 30,919 to 28,784 bytes (shorter
+    description); its file list is unchanged.
+  - Results change: no (documentation only).
 
 ### Added
 
