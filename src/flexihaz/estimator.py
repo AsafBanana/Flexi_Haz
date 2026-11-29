@@ -25,6 +25,8 @@ class FlexiHazardModel:
 
     If Z is None, fits h(t | X) = exp{g(t, X)}.
     If Z is provided, fits h(t | X, Z) = exp{theta^T Z + g(t, X)}.
+    After fit, theta_hat_original_scale is the coefficient of Z as passed; theta_hat is
+    the coefficient of the standardized Z when standardize=True.
 
     n_restarts > 1 trains that many networks (seeds seed, seed+1, ...) on the same
     train/validation split and keeps one, chosen by restart_selection:

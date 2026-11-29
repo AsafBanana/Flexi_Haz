@@ -54,9 +54,19 @@ Each entry says what changed, why, which test proves it, and whether results cha
     environment, `flexihaz` is imported from its `site-packages` (also when run from the repository
     root), and `pytest tests` against the installed wheel gives 78 passed (the 10 known Optuna
     warnings, B4). `actionlint` reports no problems in `ci.yml`.
-  - Check: all four `test` jobs pass on the private repository, including the golden test on x86_64.
-  - Check: the `build` job passes on the private repository (build, `twine check --strict`, tests
-    against the installed wheel).
+  - Verified on GitHub (private repository `galzw/flexi_private`, run 46252564887, commit `3aeb106`,
+    2026-11-29; whole run 1 min 33 s): all five jobs pass on `ubuntu-latest` x86_64 runners (2-CPU
+    AMD EPYC). All four `test` jobs give 78 passed, including the golden test, so its tolerances hold
+    on x86_64:
+    - Python 3.10.22: torch 2.14.1+cpu, numpy 2.2.6, scipy 1.15.3, scikit-learn 1.7.2, lifelines 0.30.0;
+    - Python 3.11.18: torch 2.15.0+cpu, numpy 2.4.6, scipy 1.17.1, scikit-learn 1.9.1, lifelines 0.30.3;
+    - Python 3.12.16 and 3.13.18: torch 2.15.0+cpu, numpy 2.5.5, scipy 1.18.1, scikit-learn 1.9.1,
+      lifelines 0.30.3.
+
+    The `build` job builds both files, `twine check --strict` passes, the wheel is imported from the
+    clean environment's `site-packages`, and its tests give 78 passed. The only warnings are the
+    known Optuna ones (B4): 10 on Python 3.10–3.11, 11 on 3.12–3.13 (the number of colliding steps
+    depends on how many epochs each fold trains).
   - Results change: no (CI only; no package code or test changed).
 
 #### Changed (repository and packaging)
@@ -175,6 +185,21 @@ Each entry says what changed, why, which test proves it, and whether results cha
     GitHub links, all to files on `main`); `twine check` passes for both files; `pytest` gives 78
     passed (10 known Optuna warnings, B4). The wheel shrank from 30,919 to 28,784 bytes (shorter
     description); its file list is unchanged.
+  - Results change: no (documentation only).
+
+#### Changed (documentation)
+
+- **`theta_hat` scale note** (`docs/API.md`; `src/flexihaz/estimator.py`, class docstring only).
+  - What: "Linear coefficient output" now says to use `theta_hat_original_scale`: with the default
+    `standardize=True`, `theta_hat` is the coefficient of the standardized `Z` (equal with
+    `standardize=False`). It also lists the other outputs, all on the original scale
+    (`var_theta_hat`, `theta_ci_95`, `theta_summary()`, `restart_results_`). The class docstring
+    gets the same note.
+  - Why: the name suggests the estimate of θ, and API.md did not say which attribute is which.
+    The names are unchanged; renaming is left to the authors.
+  - Verified (probe, n = 300, SD of Z 9.75): `theta_hat` 0.318 vs `theta_hat_original_scale`
+    0.0326 (= 0.318 / 9.75); SE, CI and `theta_summary()` on the original scale; identical with
+    `standardize=False`. `pytest` gives 78 passed (10 known Optuna warnings, B4).
   - Results change: no (documentation only).
 
 ### Added
