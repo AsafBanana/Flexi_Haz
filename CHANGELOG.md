@@ -25,6 +25,40 @@ Each entry says what changed, why, which test proves it, and whether results cha
   - Adds about 10 s to `pytest`.
   - Results change: no (tests only).
 
+#### Added (continuous integration)
+
+- **GitHub Actions workflow** (`.github/workflows/ci.yml`, new; mission 10).
+  - Why: the test suite had only been run on one machine (arm64 Linux, Python 3.11), while the
+    classifiers claim Python 3.10–3.13. CI runs it on fresh machines for every supported version.
+  - Triggers: pushes to `main` and `release/**` branches, pull requests into `main`, and a manual
+    "Run workflow" button (`workflow_dispatch`). Permissions are read-only (`contents: read`).
+  - `test` job: Ubuntu x86_64 runners, one per Python version (3.10, 3.11, 3.12, 3.13; all four run
+    even if one fails), 30-minute timeout. Installs the CPU build of PyTorch from
+    `https://download.pytorch.org/whl/cpu` first, so that `pip install -e ".[dev]"` does not download
+    the CUDA build; prints the Python, platform, CPU and library versions; runs `pytest`. No pip
+    caching, so every run installs what a new user would get from pip that day.
+  - `build` job (Python 3.12, 15-minute timeout): builds the sdist and wheel with `python -m build`,
+    runs `twine check --strict` (warnings fail the job), then installs CPU PyTorch and the built
+    wheel with its `[test]` extra into a new, empty virtual environment, checks that `flexihaz` is
+    imported from `site-packages` (the wheel, not `src/`), and runs the full test suite against it.
+    - Why: the `test` job uses an editable install with `[dev]`, so it cannot see a module missing
+      from the wheel, a dependency missing from `pyproject.toml`, or a wrong `[test]` extra.
+      `pandas` and `lifelines` are imported only inside `fit()`, and `optuna` only inside
+      `tune_flexihaz`, so an import check alone would miss them; the tests exercise both.
+    - No README rendering step: `twine check` does not render Markdown (twine 7.0.0,
+      `twine/commands/check.py`: `"text/markdown": None`), and a Markdown render cannot fail, so
+      such a step would always pass. The PyPI page is checked by eye before a release instead.
+  - Verified locally before the first push (arm64 WSL, Python 3.11, torch 2.15.0+cpu, numpy 2.4.6):
+    the `build` job's steps run by hand in a throwaway virtual environment. The build succeeds,
+    `twine check --strict` passes for both files, the wheel with `[test]` installs into the empty
+    environment, `flexihaz` is imported from its `site-packages` (also when run from the repository
+    root), and `pytest tests` against the installed wheel gives 78 passed (the 10 known Optuna
+    warnings, B4). `actionlint` reports no problems in `ci.yml`.
+  - Check: all four `test` jobs pass on the private repository, including the golden test on x86_64.
+  - Check: the `build` job passes on the private repository (build, `twine check --strict`, tests
+    against the installed wheel).
+  - Results change: no (CI only; no package code or test changed).
+
 #### Changed (repository and packaging)
 
 - **Untracked build and OS junk:** `src/.DS_Store` and `src/flexihaz/.DS_Store` (deleted) and
