@@ -27,7 +27,7 @@ Each entry says what changed, why, which test proves it, and whether results cha
 
 #### Added (continuous integration)
 
-- **GitHub Actions workflow** (`.github/workflows/ci.yml`, new; mission 10).
+- **GitHub Actions workflow** (`.github/workflows/ci.yml`, new).
   - Why: the test suite had only been run on one machine (arm64 Linux, Python 3.11), while the
     classifiers claim Python 3.10–3.13. CI runs it on fresh machines for every supported version.
   - Triggers: pushes to `main` and `release/**` branches, pull requests into `main`, and a manual
@@ -53,7 +53,7 @@ Each entry says what changed, why, which test proves it, and whether results cha
     `twine check --strict` passes for both files, the wheel with `[test]` installs into the empty
     environment, `flexihaz` is imported from its `site-packages` (also when run from the repository
     root), and `pytest tests` against the installed wheel gives 78 passed (the 10 known Optuna
-    warnings, B4). `actionlint` reports no problems in `ci.yml`.
+    warnings). `actionlint` reports no problems in `ci.yml`.
   - Verified on GitHub (private repository `galzw/flexi_private`, run 46252564887, commit `3aeb106`,
     2026-11-29; whole run 1 min 33 s): all five jobs pass on `ubuntu-latest` x86_64 runners (2-CPU
     AMD EPYC). All four `test` jobs give 78 passed, including the golden test, so its tolerances hold
@@ -65,8 +65,9 @@ Each entry says what changed, why, which test proves it, and whether results cha
 
     The `build` job builds both files, `twine check --strict` passes, the wheel is imported from the
     clean environment's `site-packages`, and its tests give 78 passed. The only warnings are the
-    known Optuna ones (B4): 10 on Python 3.10–3.11, 11 on 3.12–3.13 (the number of colliding steps
-    depends on how many epochs each fold trains).
+    known Optuna "step already reported" ones, already present on `0717ae1`: 10 on Python
+    3.10–3.11, 11 on 3.12–3.13 (the number of colliding steps depends on how many epochs each fold
+    trains).
   - Results change: no (CI only; no package code or test changed).
 
 #### Changed (repository and packaging)
@@ -96,7 +97,7 @@ Each entry says what changed, why, which test proves it, and whether results cha
     `License:`, and the LICENSE file is still shipped in the wheel and the sdist.
   - Verified: `python -m build` (setuptools 84.2.1) no longer prints the `project.license`
     deprecation warning; `twine check dist/*` passes for both files; `pytest` gives 78 passed (the
-    10 known Optuna warnings, B4). The wheel shrank from 31,557 to 30,919 bytes because the license
+    10 known Optuna warnings). The wheel shrank from 31,557 to 30,919 bytes because the license
     text is no longer duplicated in `METADATA`.
   - Results change: no (metadata only).
 - **Dependencies and extras** (`pyproject.toml`, `requirements.txt`, `requirements-dev.txt`,
@@ -122,18 +123,18 @@ Each entry says what changed, why, which test proves it, and whether results cha
   - Verified: the wheel metadata lists the six core packages unconditionally and optuna only under
     `extra == "tune"`, `"test"` and `"dev"`, with no `experiments` extra; `twine check` passes;
     with optuna blocked, `import flexihaz` works and `tune_flexihaz` raises the new message;
-    `pytest` gives 78 passed with no skips (10 known Optuna warnings, B4).
+    `pytest` gives 78 passed with no skips (10 known Optuna warnings).
   - Results change: no. Installing from the `requirements*.txt` files gives the same packages as
     before, plus twine for development.
 - **Project URLs** (`pyproject.toml` `[project.urls]`): `Repository` and `Documentation` pointed to
   `MatanBarTov/FLEXI-Haz`, which stopped on 11 Sep 2026 and lacks the later work. They now point to
-  the canonical repository `AsafBanana/Flexi_Haz` (OPEN-1), with `Homepage`, `Repository`,
+  the canonical repository `AsafBanana/Flexi_Haz`, with `Homepage`, `Repository`,
   `Documentation` (`docs/API.md`), `Issues` and `Changelog`.
-  - The `Issues` link returns 404 until Issues are enabled on the repository (asked of Asaf, OPEN-1).
+  - The `Issues` link returns 404 until Issues are enabled on the repository.
   - Not changed yet: a `Paper` link and `CITATION.cff` (`repository-code` still points to
-    `MatanBarTov/FLEXI-Haz`). Both wait for the citation target (OPEN-7). The `Paper` link was
+    `MatanBarTov/FLEXI-Haz`). Both wait for the citation target. The `Paper` link was
     added on 2026-12-01 (see "Citation" below).
-  - The `blob/main` links show the release files only once `release/v0.1` is merged into `main`.
+  - The `blob/main` links show the release files only once this release work is merged into `main`.
   - Verified: the wheel metadata lists the five `Project-URL` entries, none to `MatanBarTov`;
     `twine check` passes; the build shows no deprecation warning.
   - Results change: no (metadata only).
@@ -141,7 +142,7 @@ Each entry says what changed, why, which test proves it, and whether results cha
   now `"0.2.0"` (was `"0.1.0"`), so the first PyPI release is 0.2.0. `README_PYPI.md` says "Version 0.2
   provides ..." and that survival-curve confidence intervals are planned for version 0.3 (two places);
   the example in `docs/API.md` shows `"0.2.0"`.
-  - Why: decided by Gal Zwaygel (OPEN-4, 2026-12-01). The `[0.1.0] - 2026-09-09` entry below
+  - Why: decided 2026-12-01. The `[0.1.0] - 2026-09-09` entry below
     describes the code of 9 Sep 2026, which was never published; a new number keeps that entry
     accurate instead of reusing 0.1.0 for different code. PyPI never allows a version number to be
     reused.
@@ -152,8 +153,8 @@ Each entry says what changed, why, which test proves it, and whether results cha
 - **Authors and maintainers** (`pyproject.toml`): `authors` is now Asaf Ben Arie, Gal Zwaygel,
   Matan Bar Tov, Malka Gorfine (was Matan Bar Tov, Asaf Ben Arie, Malka Gorfine), and a new
   `maintainers` list is Gal Zwaygel, Asaf Ben Arie, Matan Bar Tov, Malka Gorfine.
-  - Why: agreed with Malka Gorfine (OPEN-3, 2026-12-01). `CITATION.cff` follows the same list (see
-    its entry below); `LICENSE` is unchanged (Gal's decision).
+  - Why: agreed with the authors (2026-12-01). `CITATION.cff` follows the same list (see its
+    entry below); `LICENSE` is unchanged.
   - Verified: the wheel metadata has `Author: Asaf Ben Arie, Gal Zwaygel, Matan Bar Tov, Malka Gorfine`
     and `Maintainer: Gal Zwaygel, Asaf Ben Arie, Matan Bar Tov, Malka Gorfine`; the build shows no
     warning; `twine check --strict` passes for both files.
@@ -176,14 +177,14 @@ Each entry says what changed, why, which test proves it, and whether results cha
     `flexihaz.InputValidationError` catches `FlexiHazardModel(batch_size=0)`,
     `flexihaz.NotFittedError` catches `predict_hazard` before `fit()`, and both are subclasses of
     `flexihaz.FlexiHazError`; `twine check` passes; `pytest` gives 78 passed (10 known Optuna
-    warnings, B4).
+    warnings).
   - Results change: no (additions only).
-- **PyPI project page** (`README_PYPI.md`, new; mission 7): a separate README for PyPI, written for
+- **PyPI project page** (`README_PYPI.md`, new): a separate README for PyPI, written for
   pip users. `README.md` (the GitHub front page) is unchanged.
   - Why: PyPI renders no `$`/`$$` math and cannot follow relative links, and the README's install
     and survival-CI sections are written for the repository, not for a pip user.
-  - Intro: the README's text, with the formulas in plain Unicode, plus a v0.1 scope paragraph
-    (θ with SE and CI, point predictions; survival-curve CIs planned for v0.2).
+  - Intro: the README's text, with the formulas in plain Unicode, plus a scope paragraph
+    (θ with SE and CI, point predictions; survival-curve CIs planned for version 0.3).
   - Installation: `pip install flexihaz`, Python >= 3.10 and the core dependencies; the `[tune]` extra
     for `tune_flexihaz`; a note on the CPU build of PyTorch on Linux; installing from source is a link
     to the repository's Installation section.
@@ -195,10 +196,10 @@ Each entry says what changed, why, which test proves it, and whether results cha
     with a sentence on what it does and that it needs the `[tune]` extra.
   - Documentation and links: absolute GitHub links to the API reference (`docs/API.md`), the source
     code, the experiments, the survival-curve CI code (TensorFlow, in the repository; planned for the
-    package in v0.2) and the changelog. No Issues link while Issues are disabled (OPEN-1). An
+    package in version 0.3) and the changelog. No Issues link while Issues are disabled. An
     Issues link was added on 2026-12-01 (see "Issues link" below).
   - License: names the MIT License and links to `LICENSE` on GitHub.
-  - Not yet written: a Citation section, which waits for the citation target (OPEN-7). Added on
+  - Not yet written: a Citation section, which waits for the citation target. Added on
     2026-12-01 (see "Citation" below).
   - `pyproject.toml`: `readme = "README_PYPI.md"` (was `README.md`), so the build puts the new file
     into the package metadata that PyPI shows.
@@ -207,7 +208,7 @@ Each entry says what changed, why, which test proves it, and whether results cha
     the sdist ships both `README_PYPI.md` and `README.md`; the description taken from the built wheel,
     rendered with `readme_renderer[md]` (comrak, as PyPI), has no `$` and no relative links (6 absolute
     GitHub links, all to files on `main`); `twine check` passes for both files; `pytest` gives 78
-    passed (10 known Optuna warnings, B4). The wheel shrank from 30,919 to 28,784 bytes (shorter
+    passed (10 known Optuna warnings). The wheel shrank from 30,919 to 28,784 bytes (shorter
     description); its file list is unchanged.
   - Results change: no (documentation only).
 - **Citation** (`README_PYPI.md`, `pyproject.toml`): a new "Citation" section on the PyPI page,
@@ -215,7 +216,7 @@ Each entry says what changed, why, which test proves it, and whether results cha
   Gorfine, M. (2025), "FLEXI-Haz: Semiparametric Deep Survival Inference Beyond Proportional
   Hazards", arXiv:2512.10570, as a text reference and a BibTeX entry. `[project.urls]` gains
   `Paper = "https://arxiv.org/abs/2512.10570"`.
-  - Why: agreed with Malka Gorfine (OPEN-7, 2026-12-01): cite the arXiv paper, linking to its latest
+  - Why: agreed with the authors (2026-12-01): cite the arXiv paper, linking to its latest
     version; the paper is under journal review. The link has no version suffix, so it always opens
     the latest version (v3, 20 Oct 2026, at the time of writing). The year is that of the first
     posting (Dec 2025).
@@ -228,8 +229,8 @@ Each entry says what changed, why, which test proves it, and whether results cha
 - **Issues link** (`README_PYPI.md`, "Documentation and links"): a new line
   "[Issues](https://github.com/AsafBanana/Flexi_Haz/issues): report bugs or ask questions.", after the
   source-code link.
-  - Why: Malka Gorfine agreed to take bug reports through GitHub Issues and to link them from PyPI
-    (OPEN-1, 2026-12-01). The link returns 404 until Asaf turns Issues on; check that it opens before
+  - Why: the authors agreed to take bug reports through GitHub Issues and to link them from PyPI
+    (2026-12-01). The link returns 404 until Issues are turned on for the repository; check that it opens before
     any upload.
   - Results change: no (documentation only).
 - **Paper-reproduction tag** (`experiments/experiments_README.md`, the four READMEs in
@@ -241,7 +242,7 @@ Each entry says what changed, why, which test proves it, and whether results cha
   produced the paper's results.
   - Why: the experiment scripts call private package functions (`_fit_expanded` and others), so
     later package changes could break them; the tag keeps the paper's code reproducible whatever
-    changes afterwards. Agreed with Malka Gorfine and Asaf Ben Arie (OPEN-4, OPEN-5, 2026-12-01).
+    changes afterwards. Agreed with the authors (2026-12-01).
   - The tag was pushed to the canonical repository on 2026-12-01 (annotated, on `0717ae1`); the
     `tree/code-paper` links open.
   - Results change: no (documentation only; no experiment code changed).
@@ -258,8 +259,8 @@ Each entry says what changed, why, which test proves it, and whether results cha
   - Fixed: the file was invalid. Its identifier `type: arxiv` is not allowed by the Citation File
     Format (only `doi`, `url`, `swh`, `other`); it is now `type: other` with value
     `arXiv:2512.10570`.
-  - Why: authors decided by Gal Zwaygel; citing the paper agreed with Malka Gorfine (OPEN-3, OPEN-7,
-    2026-12-01). `LICENSE` stays unchanged (Gal's decision).
+  - Why: same author list as `pyproject.toml`; citing the paper agreed with the authors
+    (2026-12-01). `LICENSE` stays unchanged.
   - Not changed yet: `version` (0.1.0) and `date-released` (2026-09-09); both are set at release.
   - Verified: `cffconvert --validate` (cffconvert 2.0.0) reports the old file invalid and the new file
     valid against schema 1.2.0. `cffconvert` does not render `preferred-citation`, so the GitHub button
@@ -278,7 +279,7 @@ Each entry says what changed, why, which test proves it, and whether results cha
     The names are unchanged; renaming is left to the authors.
   - Verified (probe, n = 300, SD of Z 9.75): `theta_hat` 0.318 vs `theta_hat_original_scale`
     0.0326 (= 0.318 / 9.75); SE, CI and `theta_summary()` on the original scale; identical with
-    `standardize=False`. `pytest` gives 78 passed (10 known Optuna warnings, B4).
+    `standardize=False`. `pytest` gives 78 passed (10 known Optuna warnings).
   - Results change: no (documentation only).
 
 ### Added
