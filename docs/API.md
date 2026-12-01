@@ -244,4 +244,4 @@ and from `flexihaz.exceptions`.
 
 ## Version
 
-`flexihaz.__version__` gives the installed version as a string, for example `"0.1.0"`.
+`flexihaz.__version__` gives the installed version as a string, for example `"0.2.0"`.

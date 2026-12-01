@@ -7,6 +7,9 @@ models are fitted with `flexihaz.FlexiHazardModel` (`--model-type flexihaz` /
 `zhong`): same data, same folds, same tuning grid, same restart machinery,
 same residual-projection standard errors.
 
+To reproduce the paper's results, use the code at the git tag `code-paper`; see
+[Reproducing the paper](../experiments_README.md#reproducing-the-paper).
+
 ## Files
 
 ``` text

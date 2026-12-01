@@ -131,10 +131,32 @@ Each entry says what changed, why, which test proves it, and whether results cha
   `Documentation` (`docs/API.md`), `Issues` and `Changelog`.
   - The `Issues` link returns 404 until Issues are enabled on the repository (asked of Asaf, OPEN-1).
   - Not changed yet: a `Paper` link and `CITATION.cff` (`repository-code` still points to
-    `MatanBarTov/FLEXI-Haz`). Both wait for the citation target (OPEN-7).
+    `MatanBarTov/FLEXI-Haz`). Both wait for the citation target (OPEN-7). The `Paper` link was
+    added on 2026-12-01 (see "Citation" below).
   - The `blob/main` links show the release files only once `release/v0.1` is merged into `main`.
   - Verified: the wheel metadata lists the five `Project-URL` entries, none to `MatanBarTov`;
     `twine check` passes; the build shows no deprecation warning.
+  - Results change: no (metadata only).
+- **Version 0.2.0** (`src/flexihaz/__init__.py`, `README_PYPI.md`, `docs/API.md`): `__version__` is
+  now `"0.2.0"` (was `"0.1.0"`), so the first PyPI release is 0.2.0. `README_PYPI.md` says "Version 0.2
+  provides ..." and that survival-curve confidence intervals are planned for version 0.3 (two places);
+  the example in `docs/API.md` shows `"0.2.0"`.
+  - Why: decided by Gal Zwaygel (OPEN-4, 2026-12-01). The `[0.1.0] - 2026-09-09` entry below
+    describes the code of 9 Sep 2026, which was never published; a new number keeps that entry
+    accurate instead of reusing 0.1.0 for different code. PyPI never allows a version number to be
+    reused.
+  - Not changed yet: `CITATION.cff` `version` and `date-released`, set together at release.
+  - Verified: the build gives `flexihaz-0.2.0` with `Version: 0.2.0` in the wheel metadata;
+    `flexihaz.__version__` is `"0.2.0"`; `twine check --strict` passes; `pytest` gives 78 passed.
+  - Results change: no (version text only).
+- **Authors and maintainers** (`pyproject.toml`): `authors` is now Asaf Ben Arie, Gal Zwaygel,
+  Matan Bar Tov, Malka Gorfine (was Matan Bar Tov, Asaf Ben Arie, Malka Gorfine), and a new
+  `maintainers` list is Gal Zwaygel, Asaf Ben Arie, Matan Bar Tov, Malka Gorfine.
+  - Why: agreed with Malka Gorfine (OPEN-3, 2026-12-01). `CITATION.cff` follows the same list (see
+    its entry below); `LICENSE` is unchanged (Gal's decision).
+  - Verified: the wheel metadata has `Author: Asaf Ben Arie, Gal Zwaygel, Matan Bar Tov, Malka Gorfine`
+    and `Maintainer: Gal Zwaygel, Asaf Ben Arie, Matan Bar Tov, Malka Gorfine`; the build shows no
+    warning; `twine check --strict` passes for both files.
   - Results change: no (metadata only).
 - **`flexihaz.__version__` and top-level exceptions** (`src/flexihaz/__init__.py`,
   `pyproject.toml`, `docs/API.md`):
@@ -173,9 +195,11 @@ Each entry says what changed, why, which test proves it, and whether results cha
     with a sentence on what it does and that it needs the `[tune]` extra.
   - Documentation and links: absolute GitHub links to the API reference (`docs/API.md`), the source
     code, the experiments, the survival-curve CI code (TensorFlow, in the repository; planned for the
-    package in v0.2) and the changelog. No Issues link while Issues are disabled (OPEN-1).
+    package in v0.2) and the changelog. No Issues link while Issues are disabled (OPEN-1). An
+    Issues link was added on 2026-12-01 (see "Issues link" below).
   - License: names the MIT License and links to `LICENSE` on GitHub.
-  - Not yet written: a Citation section, which waits for the citation target (OPEN-7).
+  - Not yet written: a Citation section, which waits for the citation target (OPEN-7). Added on
+    2026-12-01 (see "Citation" below).
   - `pyproject.toml`: `readme = "README_PYPI.md"` (was `README.md`), so the build puts the new file
     into the package metadata that PyPI shows.
   - Verified: `python -m build` (setuptools 84.2.1) succeeds; the wheel `METADATA` and the sdist
@@ -186,6 +210,61 @@ Each entry says what changed, why, which test proves it, and whether results cha
     passed (10 known Optuna warnings, B4). The wheel shrank from 30,919 to 28,784 bytes (shorter
     description); its file list is unchanged.
   - Results change: no (documentation only).
+- **Citation** (`README_PYPI.md`, `pyproject.toml`): a new "Citation" section on the PyPI page,
+  between "Documentation and links" and "License", asks users to cite the paper: Ben Arie, A. and
+  Gorfine, M. (2025), "FLEXI-Haz: Semiparametric Deep Survival Inference Beyond Proportional
+  Hazards", arXiv:2512.10570, as a text reference and a BibTeX entry. `[project.urls]` gains
+  `Paper = "https://arxiv.org/abs/2512.10570"`.
+  - Why: agreed with Malka Gorfine (OPEN-7, 2026-12-01): cite the arXiv paper, linking to its latest
+    version; the paper is under journal review. The link has no version suffix, so it always opens
+    the latest version (v3, 20 Oct 2026, at the time of writing). The year is that of the first
+    posting (Dec 2025).
+  - `README.md` (its citation placeholder) is not changed. `CITATION.cff`: see the next entry.
+  - Verified: the build shows no warning; `twine check --strict` passes for both files; the wheel
+    metadata has six `Project-URL` entries including `Paper`, and its description equals
+    `README_PYPI.md`; rendered with `readme_renderer` (as PyPI), the section shows the reference as a
+    quote with a clickable arXiv link and the BibTeX block, and the page has no `$`.
+  - Results change: no (documentation and metadata only).
+- **Issues link** (`README_PYPI.md`, "Documentation and links"): a new line
+  "[Issues](https://github.com/AsafBanana/Flexi_Haz/issues): report bugs or ask questions.", after the
+  source-code link.
+  - Why: Malka Gorfine agreed to take bug reports through GitHub Issues and to link them from PyPI
+    (OPEN-1, 2026-12-01). The link returns 404 until Asaf turns Issues on; check that it opens before
+    any upload.
+  - Results change: no (documentation only).
+- **Paper-reproduction tag** (`experiments/experiments_README.md`, the four READMEs in
+  `experiments/setting1/`, `setting2/`, `rotterdam/`, `survival_ci/`, and `README_PYPI.md`):
+  the experiments README gains a "Reproducing the paper" section: the paper's results were produced
+  with the code at the git tag `code-paper` (commit `0717ae1`, 12 Oct 2026), with the commands to
+  clone the repository, check out the tag and install from it. Each experiment README points to
+  that section in one line, and the PyPI page's "Experiments" link says which tagged version
+  produced the paper's results.
+  - Why: the experiment scripts call private package functions (`_fit_expanded` and others), so
+    later package changes could break them; the tag keeps the paper's code reproducible whatever
+    changes afterwards. Agreed with Malka Gorfine and Asaf Ben Arie (OPEN-4, OPEN-5, 2026-12-01).
+  - The tag was pushed to the canonical repository on 2026-12-01 (annotated, on `0717ae1`); the
+    `tree/code-paper` links open.
+  - Results change: no (documentation only; no experiment code changed).
+- **`CITATION.cff` rewritten** (the file behind GitHub's "Cite this repository" button).
+  - Software `authors`: Asaf Ben Arie, Gal Zwaygel, Matan Bar Tov, Malka Gorfine (was Matan Bar Tov,
+    Asaf Ben Arie, Malka Gorfine), matching `pyproject.toml`. `repository-code` now points to
+    `https://github.com/AsafBanana/Flexi_Haz` (was `MatanBarTov/FLEXI-Haz`).
+  - The `references` entry for the paper became `preferred-citation`, so GitHub offers the paper
+    rather than the software, as on the PyPI page. It has the paper's current title ("FLEXI-Haz:
+    Semiparametric Deep Survival Inference Beyond Proportional Hazards"; the old one was "Flexible
+    deep neural networks for partially linear survival data: Estimation and survival inference"),
+    the same authors and year (2025), `journal: "arXiv preprint arXiv:2512.10570"` and the arXiv URL.
+    `message` now asks users to cite that paper.
+  - Fixed: the file was invalid. Its identifier `type: arxiv` is not allowed by the Citation File
+    Format (only `doi`, `url`, `swh`, `other`); it is now `type: other` with value
+    `arXiv:2512.10570`.
+  - Why: authors decided by Gal Zwaygel; citing the paper agreed with Malka Gorfine (OPEN-3, OPEN-7,
+    2026-12-01). `LICENSE` stays unchanged (Gal's decision).
+  - Not changed yet: `version` (0.1.0) and `date-released` (2026-09-09); both are set at release.
+  - Verified: `cffconvert --validate` (cffconvert 2.0.0) reports the old file invalid and the new file
+    valid against schema 1.2.0. `cffconvert` does not render `preferred-citation`, so the GitHub button
+    itself is checked once the file is on the canonical repository.
+  - Results change: no (citation metadata only).
 
 #### Changed (documentation)
 

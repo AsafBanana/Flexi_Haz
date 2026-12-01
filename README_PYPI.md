@@ -22,10 +22,10 @@ log h(t | W) = g(t, W)
 
 in which all covariates are modeled flexibly by the neural network.
 
-Version 0.1 provides estimation of the linear coefficient θ with standard
+Version 0.2 provides estimation of the linear coefficient θ with standard
 errors and confidence intervals, and point predictions of the hazard,
 cumulative hazard and survival function. Confidence intervals for the
-survival curve are planned for version 0.2.
+survival curve are planned for version 0.3.
 
 ## Installation
 
@@ -181,13 +181,33 @@ the fully nonparametric model.
   all constructor options, fitting, prediction, the `theta` output, tuning
   and the package exceptions.
 - [Source code](https://github.com/AsafBanana/Flexi_Haz) on GitHub.
+- [Issues](https://github.com/AsafBanana/Flexi_Haz/issues): report bugs or ask questions.
 - [Experiments](https://github.com/AsafBanana/Flexi_Haz/blob/main/experiments/experiments_README.md):
   the code that reproduces the simulation settings and the Rotterdam
-  breast-cancer application of the paper.
+  breast-cancer application of the paper. The paper's results were produced
+  with the version tagged
+  [`code-paper`](https://github.com/AsafBanana/Flexi_Haz/tree/code-paper).
 - [Survival-curve confidence intervals](https://github.com/AsafBanana/Flexi_Haz/blob/main/experiments/survival_ci/survival_ci_README.md):
   a separate TensorFlow implementation for finite-support `X`, available in
-  the repository; planned to become part of the package in version 0.2.
+  the repository; planned to become part of the package in version 0.3.
 - [Changelog](https://github.com/AsafBanana/Flexi_Haz/blob/main/CHANGELOG.md).
+
+## Citation
+
+If you use FLEXI-Haz, please cite the paper:
+
+> Ben Arie, A. and Gorfine, M. (2025). FLEXI-Haz: Semiparametric Deep Survival
+> Inference Beyond Proportional Hazards. arXiv:2512.10570.
+> https://arxiv.org/abs/2512.10570
+
+```bibtex
+@article{benarie2025flexihaz,
+  title   = {{FLEXI-Haz}: Semiparametric Deep Survival Inference Beyond Proportional Hazards},
+  author  = {Ben Arie, Asaf and Gorfine, Malka},
+  journal = {arXiv preprint arXiv:2512.10570},
+  year    = {2025}
+}
+```
 
 ## License
 

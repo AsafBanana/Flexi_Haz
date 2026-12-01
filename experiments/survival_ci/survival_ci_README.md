@@ -8,6 +8,9 @@ is free). The main package estimates `theta` and its covariance; this folder
 adds inference on the curve itself. It is a self-contained TensorFlow
 implementation and does not use the `flexihaz` (PyTorch) package.
 
+To reproduce the paper's results, use the code at the git tag `code-paper`; see
+[Reproducing the paper](../experiments_README.md#reproducing-the-paper).
+
 ## Files
 
 ``` text
