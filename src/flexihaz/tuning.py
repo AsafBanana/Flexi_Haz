@@ -97,7 +97,7 @@ def tune_flexihaz(
     try:
         import optuna
     except ImportError as exc:
-        raise ImportError("tune_flexihaz requires optuna. Install with `pip install optuna`.") from exc
+        raise ImportError('tune_flexihaz requires optuna. Install with `pip install "flexihaz[tune]"`.') from exc
 
     n_trials = int(n_trials)
     folds = int(folds)

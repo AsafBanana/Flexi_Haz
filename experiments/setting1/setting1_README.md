@@ -7,6 +7,9 @@ data-generating settings, `gamma in {0, 0.5}` (PH / non-PH) times
 per setting, at `n = 8000` and `n = 4000`. The target is the scalar coefficient
 `theta_0 = log 1.5 = 0.4055`.
 
+To reproduce the paper's results, use the code at the git tag `code-paper`; see
+[Reproducing the paper](../experiments_README.md#reproducing-the-paper).
+
 ## Files
 
 ``` text

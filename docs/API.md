@@ -164,9 +164,13 @@ If the fitted model contains a linear component, `Z_new` is required for hazard,
 After a partially linear fit:
 
 ```python
-model.theta_hat
-model.theta_hat_original_scale
+model.theta_hat_original_scale   # the coefficient of Z as you passed it
+model.theta_hat                  # the coefficient of the standardized Z (see below)
 ```
+
+> **Use `theta_hat_original_scale`.** With the default `standardize=True`, `theta_hat`
+> is the coefficient of the standardized `Z` (each column divided by its standard
+> deviation), not of `Z` as you passed it. With `standardize=False`, the two are equal.
 
 If variance estimation was enabled:
 
@@ -174,6 +178,10 @@ If variance estimation was enabled:
 model.var_theta_hat
 model.theta_ci_95
 ```
+
+`var_theta_hat`, `theta_ci_95`, everything returned by `theta_summary()` (including
+its `"theta_hat"` entry) and the `"theta"` entries of `restart_results_` are all on
+the original scale of `Z`, matching `theta_hat_original_scale`.
 
 A user-facing summary is available through:
 
@@ -184,6 +192,8 @@ model.theta_summary(alpha=0.05)
 The returned dictionary contains `theta_hat` and, when covariance estimation is available, the variance matrix, standard errors, and the requested confidence interval.
 
 ## `tune_flexihaz`
+
+Requires optuna, which is an optional extra: `pip install "flexihaz[tune]"`.
 
 ```python
 result = tune_flexihaz(
@@ -223,7 +233,15 @@ Do not include `patience`, `max_epochs`, `compute_theta_variance`, `refine_theta
 
 ## Package exceptions
 
-The current package defines:
+All three are importable from the top level (`from flexihaz import NotFittedError`)
+and from `flexihaz.exceptions`.
 
-- `InputValidationError`
-- `NotFittedError`
+- `FlexiHazError`: base class of the package's own errors. Catch it to handle any
+  error that FLEXI-Haz raises on purpose.
+- `InputValidationError`: invalid constructor settings or `fit()` inputs (for example
+  mismatched lengths, NaN values, `delta` not in {0, 1}). It is also a `ValueError`.
+- `NotFittedError`: a prediction or model output was requested before `fit()`.
+
+## Version
+
+`flexihaz.__version__` gives the installed version as a string, for example `"0.2.0"`.

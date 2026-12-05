@@ -1,0 +1,5 @@
+# Extra files for the source distribution (sdist); the wheel is not affected.
+# setuptools includes tests/test*.py by default; the golden test also needs its
+# helper module, its generator script and its data files.
+include tests/_golden_cases.py tests/make_golden.py
+recursive-include tests/data *.npz *.json

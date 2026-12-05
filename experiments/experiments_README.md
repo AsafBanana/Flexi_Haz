@@ -12,6 +12,23 @@ experiments/
 └── survival_ci/ pointwise CIs for the FLEXI-Haz survival curve (finite-support X), TensorFlow
 ```
 
+## Reproducing the paper
+
+The results in the paper (Ben Arie & Gorfine, arXiv:2512.10570) were produced
+with the code at the git tag `code-paper` (commit `0717ae1`, 12 October 2026).
+The package and these scripts may change after that version, so to reproduce
+the paper, use the tagged code:
+
+```bash
+git clone https://github.com/AsafBanana/Flexi_Haz.git
+cd Flexi_Haz
+git checkout code-paper
+pip install -e .
+```
+
+Then follow the README of each experiment. The tagged code can also be
+browsed or downloaded at https://github.com/AsafBanana/Flexi_Haz/tree/code-paper.
+
 ## Setting 1 (`setting1/`)
 
 `gamma in {0, 0.5}` (proportional / time-varying X effect) times

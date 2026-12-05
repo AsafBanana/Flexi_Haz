@@ -1,6 +1,7 @@
-# Core dependencies used by the current FLEXI-Haz package.
-# Preferred installation from the repository root:
-#   pip install -e .
+# Dependencies for working in this repository: the package's core dependencies
+# plus optuna (the [tune] extra), i.e. the same as installing from the repository root with
+#   pip install -e ".[tune]"
+# Keep in step with pyproject.toml ([project] dependencies + [tune]).
 numpy>=1.24
 scipy>=1.10
 scikit-learn>=1.3

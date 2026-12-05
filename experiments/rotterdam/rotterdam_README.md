@@ -10,6 +10,9 @@ through a neural network. Both are fitted with the same class,
 `model_type="zhong"`, so the data handling, folds, tuning grid, restarts
 and inference code are identical.
 
+To reproduce the paper's results, use the code at the git tag `code-paper`; see
+[Reproducing the paper](../experiments_README.md#reproducing-the-paper).
+
 ## Files
 
 ``` text

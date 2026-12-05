@@ -1,17 +1,25 @@
 [build-system]
-requires = ["setuptools>=68", "wheel"]
+requires = ["setuptools>=77", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "flexihaz"
-version = "0.1.0"
+dynamic = ["version"]
 description = "Partially linear and fully nonparametric neural hazard models for survival analysis"
-readme = "README.md"
+readme = "README_PYPI.md"
 requires-python = ">=3.10"
-license = { file = "LICENSE" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
-    { name = "Matan Bar Tov" },
     { name = "Asaf Ben Arie" },
+    { name = "Gal Zwaygel" },
+    { name = "Matan Bar Tov" },
+    { name = "Malka Gorfine" }
+]
+maintainers = [
+    { name = "Gal Zwaygel" },
+    { name = "Asaf Ben Arie" },
+    { name = "Matan Bar Tov" },
     { name = "Malka Gorfine" }
 ]
 keywords = [
@@ -25,7 +33,6 @@ keywords = [
 classifiers = [
     "Development Status :: 3 - Alpha",
     "Intended Audience :: Science/Research",
-    "License :: OSI Approved :: MIT License",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.10",
     "Programming Language :: Python :: 3.11",
@@ -41,30 +48,36 @@ dependencies = [
     "torch>=2.0",
     "pandas>=1.5",
     "lifelines>=0.27",
-    "optuna>=3.0"
 ]
 
 [project.optional-dependencies]
-test = [
-    "pytest>=7.0"
+tune = [
+    "optuna>=3.0"
 ]
-experiments = [
-    "scikit-survival>=0.22",
-    "tensorflow>=2.12",
-    "matplotlib>=3.7",
-    "jupyter>=1.0"
+test = [
+    "pytest>=7.0",
+    "optuna>=3.0"
 ]
 dev = [
     "pytest>=7.0",
-    "build>=1.0"
+    "optuna>=3.0",
+    "build>=1.0",
+    "twine>=6.1"
 ]
 
 [project.urls]
-Repository = "https://github.com/MatanBarTov/FLEXI-Haz"
-Documentation = "https://github.com/MatanBarTov/FLEXI-Haz#readme"
+Homepage = "https://github.com/AsafBanana/Flexi_Haz"
+Repository = "https://github.com/AsafBanana/Flexi_Haz"
+Documentation = "https://github.com/AsafBanana/Flexi_Haz/blob/main/docs/API.md"
+Issues = "https://github.com/AsafBanana/Flexi_Haz/issues"
+Changelog = "https://github.com/AsafBanana/Flexi_Haz/blob/main/CHANGELOG.md"
+Paper = "https://arxiv.org/abs/2512.10570"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.dynamic]
+version = { attr = "flexihaz.__version__" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
