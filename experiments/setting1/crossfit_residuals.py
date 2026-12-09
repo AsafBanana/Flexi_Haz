@@ -1,10 +1,10 @@
-"""K-fold cross-fitted Z-vs-(X,t) residuals for FlexiHaz, computed ONCE per
+"""K-fold cross-fitted Z-vs-(X,t) residuals for FLEXI-Haz, computed ONCE per
 replication (independent of any trained main model -- it's purely a
 regression of Z on (X,t) using train-subject event data) and reused for BOTH:
 
   1. the K=3 multi-init trial-selection score (needs a residual estimate at
      EVERY expanded train row -- event AND at-risk/censored intervals, since
-     FlexiHaz's orthogonalized score sums over the whole expanded dataset,
+     FLEXI-Haz's orthogonalized score sums over the whole expanded dataset,
      unlike Zhong's Cox partial-likelihood score which only needs event rows).
   2. the selected trial's theta variance, using the EXACT SAME formula as
      flexihaz.inference.estimate_theta_variance (R^T R / n at event rows,

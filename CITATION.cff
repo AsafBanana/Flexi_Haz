@@ -11,8 +11,8 @@ authors:
     given-names: "Matan"
   - family-names: "Gorfine"
     given-names: "Malka"
-version: 0.1.0
-date-released: 2026-09-09
+version: 0.2.0
+date-released: 2026-12-05
 repository-code: "https://github.com/AsafBanana/Flexi_Haz"
 license: MIT
 keywords:

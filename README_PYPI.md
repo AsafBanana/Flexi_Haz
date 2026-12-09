@@ -1,31 +1,30 @@
 # FLEXI-Haz
 
-**FLEXI-Haz** is a Python package for flexible neural survival analysis
-with support for both partially linear and fully nonparametric hazard
-models.
+**FLEXI-Haz** is a Python package for flexible neural survival analysis.
+It supports both partially linear and fully nonparametric hazard models.
 
-The package builds on the partially linear FLEXI-Haz methodology of Ben
-Arie and Gorfine (2025),
+**Partially linear model:**
 
 ```text
 log h(t | X, Z) = θᵀZ + g(t, X)
 ```
 
-where selected covariates `Z` retain interpretable, time-constant
-log-hazard effects while a neural network `g(t, X)` captures nonlinear
-covariate effects, time dependence, and time-covariate interactions. The
-package also provides a fully nonparametric variant,
+Here, `Z` has interpretable time-constant log-hazard effects, while the
+neural network `g(t, X)` captures nonlinear and time-dependent effects.
+
+**Fully nonparametric model:**
 
 ```text
 log h(t | W) = g(t, W)
 ```
 
-in which all covariates are modeled flexibly by the neural network.
+Here all covariates are modeled flexibly, with no separate θ parameter.
 
-Version 0.2 provides estimation of the linear coefficient θ with standard
-errors and confidence intervals, and point predictions of the hazard,
-cumulative hazard and survival function. Confidence intervals for the
-survival curve are planned for version 0.3.
+The [accompanying paper](https://arxiv.org/abs/2512.10570) develops the
+partially linear methodology and theory. Version 0.2 fits both models; θ
+standard errors and confidence intervals apply only to the partially
+linear model. Point predictions are available, but survival-curve
+confidence intervals are not yet part of the pip package.
 
 ## Installation
 
@@ -44,7 +43,7 @@ optional extra:
 pip install "flexihaz[tune]"
 ```
 
-**PyTorch without a GPU.** On Linux, `pip` installs the CUDA build of
+**CPU-only PyTorch (optional).** On Linux, `pip` installs the CUDA build of
 PyTorch by default, which is a large download. If you do not need a GPU,
 install the CPU build first:
 
@@ -60,8 +59,10 @@ see the [installation instructions in the repository](https://github.com/AsafBan
 
 ### Partially linear FLEXI-Haz
 
-Supply the flexible covariates through `X` and the covariates whose
-effects should remain linear through `Z`.
+Here `T` is the observed time (event or censoring), `delta` the event
+indicator (1 = event, 0 = censored), `X` the covariates modeled flexibly,
+`Z` the covariates whose effects should remain linear (one row per subject
+in each), and `tau` the time horizon, at which longer follow-up is censored.
 
 ```python
 import numpy as np
@@ -73,8 +74,8 @@ model = FlexiHazardModel(
     learning_rate=1e-3,
     three_phase_lr=True,
     batch_size=16**4,
-    max_epochs=None,   # 500 for the default model, 5000 for model_type="zhong"
-    patience=None,     # 30 for the default model, 35 for model_type="zhong"
+    max_epochs=None,
+    patience=None,
     standardize=True,
     refine_theta=True,
     compute_theta_variance=True,
@@ -83,6 +84,7 @@ model = FlexiHazardModel(
 )
 
 model.fit(T, delta, X, Z=Z)
+print(model.theta_summary(alpha=0.05))
 
 times = np.linspace(0.0, tau, 100)
 survival = model.predict_survival(
@@ -90,8 +92,6 @@ survival = model.predict_survival(
     times=times,
     Z_new=Z_test,
 )
-
-print(model.theta_summary(alpha=0.05))
 ```
 
 The fitted log-hazard has the form
@@ -114,8 +114,8 @@ model_np = FlexiHazardModel(
     tau=tau,
     hidden_layers=(64, 64),
     learning_rate=1e-3,
-    max_epochs=None,   # 500 for the default model, 5000 for model_type="zhong"
-    patience=None,     # 30 for the default model, 35 for model_type="zhong"
+    max_epochs=None,
+    patience=None,
     standardize=True,
     scale_time=True,
     seed=1,
@@ -131,21 +131,8 @@ survival_np = model_np.predict_survival(
 )
 ```
 
-### Zhong et al. (2022) comparator
-
-The partially linear Cox model of Zhong, Mueller and Wang (2022),
-`h(t | X, Z) = h₀(t) exp{θᵀZ + g(X)}`, is fitted with the same
-estimator: pass `model_type="zhong"`. Training is full-batch on the Breslow
-partial likelihood, the projection networks for the standard errors are
-additive in `X` and `t`, and `theta` can be refined by profiling the partial
-likelihood with `g` fixed.
-
-```python
-model_z = FlexiHazardModel(model_type="zhong", hidden_layers=(64, 64), learning_rate=1e-3,
-                           three_phase_lr=False, refine_theta=False, seed=1)
-model_z.fit(T, delta, X, Z=Z)
-print(model_z.theta_summary(alpha=0.05))
-```
+With `Z=None`, all predictors enter the neural component; no separate θ
+estimate or θ confidence interval is produced.
 
 ## Hyperparameter tuning
 
@@ -175,8 +162,19 @@ print(result["best_value"])
 Supplying `Z` tunes the partially linear model. Setting `Z=None` tunes
 the fully nonparametric model.
 
+## Optional: Zhong et al. (2022) Comparator
+
+The partially linear Cox model of Zhong, Mueller and Wang (2022) can be
+fitted with the same estimator by passing `model_type="zhong"`. See the
+[full description and example](https://github.com/AsafBanana/Flexi_Haz#optional-zhong-et-al-2022-comparator)
+on GitHub, and the
+[API reference](https://github.com/AsafBanana/Flexi_Haz/blob/main/docs/API.md#zhong-et-al-2022-proportional-hazards-model)
+for the options.
+
 ## Documentation and links
 
+- [Paper](https://arxiv.org/abs/2512.10570): FLEXI-Haz: Semiparametric Deep
+  Survival Inference Beyond Proportional Hazards (arXiv).
 - [API reference](https://github.com/AsafBanana/Flexi_Haz/blob/main/docs/API.md):
   all constructor options, fitting, prediction, the `theta` output, tuning
   and the package exceptions.
@@ -187,9 +185,12 @@ the fully nonparametric model.
   breast-cancer application of the paper. The paper's results were produced
   with the version tagged
   [`code-paper`](https://github.com/AsafBanana/Flexi_Haz/tree/code-paper).
+  Code for the comparator used in the paper is available in the
+  repository's experiments folder.
 - [Survival-curve confidence intervals](https://github.com/AsafBanana/Flexi_Haz/blob/main/experiments/survival_ci/survival_ci_README.md):
-  a separate TensorFlow implementation for finite-support `X`, available in
-  the repository; planned to become part of the package in version 0.3.
+  research code, not included in the pip release. A separate TensorFlow
+  implementation for finite-support `X`, available in the repository;
+  planned to become part of the package in version 0.3.
 - [Changelog](https://github.com/AsafBanana/Flexi_Haz/blob/main/CHANGELOG.md).
 
 ## Citation
@@ -208,6 +209,12 @@ If you use FLEXI-Haz, please cite the paper:
   year    = {2025}
 }
 ```
+
+## Credits
+
+The FLEXI-Haz methodological paper is by Asaf Ben Arie and Malka Gorfine.
+Package contributors: Asaf Ben Arie, Gal Zwaygel, Matan Bar Tov,
+and Malka Gorfine.
 
 ## License
 

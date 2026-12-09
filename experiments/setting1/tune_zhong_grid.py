@@ -5,7 +5,7 @@ learning rate, selected by minimum partial-likelihood loss on a held-out
 validation set. Dropout is EXCLUDED from the grid and fixed at 0 -- the
 paper's theory (Assumption A1) requires a complexity-controlled/sparse
 network, but early stopping already provides that complexity control (as it
-does for FlexiHaz), so dropout is not needed as a second mechanism for it.
+does for FLEXI-Haz), so dropout is not needed as a second mechanism for it.
 
 Grid (paper's exact values, dropout removed):
   layers  in {1,2,3,4,5,6,8}
@@ -53,7 +53,7 @@ VAL_FRACTION = 0.33
 MAX_EPOCHS = 500
 PATIENCE = 30
 
-LAYERS = [2, 3, 4, 5, 6]  # matches tune_hyperparams_zhonggrid.py's (FlexiHaz's own) restricted grid
+LAYERS = [2, 3, 4, 5, 6]  # matches tune_hyperparams_zhonggrid.py's (FLEXI-Haz's own) restricted grid
 NEURONS = [25, 50, 100, 150, 200, 300, 500]
 LEARNING_RATES = [1e-4, 5e-4, 1e-3, 5e-3, 1e-2, 5e-2, 1e-1]
 

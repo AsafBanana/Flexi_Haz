@@ -6,14 +6,14 @@ Original notes:
 PyTorch port of the Zhong, Mueller & Wang (2022) partially linear Cox
 model -- proportional hazards h(t|X,Z) = h0(t)*exp(theta^T Z + g(X)), with
 g(X) having NO time dependence (that's what makes it proportional, unlike
-FlexiHaz's g(t,X)). Estimated via Breslow (no-ties) Cox partial likelihood,
+FLEXI-Haz's g(t,X)). Estimated via Breslow (no-ties) Cox partial likelihood,
 full-batch, sorted-cumsum -- no piecewise-exponential time-grid expansion
 needed, so each rep processes n rows instead of n*grid_size rows.
 
 Ported from the reference implementation at ~/Downloads/PH_model.ipynb,
 adapted to:
 - run on OUR DGM (dgm_additional.py) instead of the notebook's own toy
-  simulator, for direct comparability with the FlexiHaz Method-1 results on
+  simulator, for direct comparability with the FLEXI-Haz Method-1 results on
   the same 6-setting grid (gamma x rho, n=8000, 30% censoring, 200 reps).
 - standardize X/Z like the rest of our pipeline (theta_hat rescaled back to
   original Z units at the end).
@@ -21,7 +21,7 @@ adapted to:
   utilities for the SE step, but with a NEW AdditiveProjectionNet (below)
   instead of flexihaz's own ProjectionNet: Zhong et al.'s residual network
   for E[Z|X,T] is g_X(X) + g_T(T), two independent branches summed with NO
-  X-T interaction (their build_mse_separate), whereas FlexiHaz's own
+  X-T interaction (their build_mse_separate), whereas FLEXI-Haz's own
   ProjectionNet concatenates (t,X) into one joint network and so DOES allow
   interaction -- this is a real, deliberate modeling difference between the
   two papers' constructions, not just an implementation detail, so it's kept
@@ -33,7 +33,7 @@ adapted to:
 Variance estimator: Var(theta_hat) = inv(r_oof^T r_oof), r_oof = K-fold
 cross-fitted Z-minus-predicted-Z residuals on TRAIN-subject events only,
 matching the notebook's crossfit_event_residuals + inv(r.T @ r) formula
-(the model's own asymptotic theory), NOT FlexiHaz's estimate_theta_variance
+(the model's own asymptotic theory), NOT FLEXI-Haz's estimate_theta_variance
 formula (which is derived for the expanded piecewise-exponential likelihood
 and isn't the right plug-in estimator for a Cox partial-likelihood model).
 """
@@ -101,7 +101,7 @@ class AdditiveProjectionNet(nn.Module):
     """g_X(X) + g_T(t) -- two independent branches summed, NO interaction
     between X and T. Matches Zhong et al.'s build_mse_separate construction
     for the E[Z|X,T] residual/orthogonalization step, as opposed to
-    FlexiHaz's own ProjectionNet which concatenates (t,X) into one joint
+    FLEXI-Haz's own ProjectionNet which concatenates (t,X) into one joint
     network and so DOES allow X-T interaction."""
 
     def __init__(self, x_dim, hidden_layers=(64, 64), activation="relu", dropout=0.0):
@@ -128,7 +128,7 @@ def breslow_loss(chi, T, delta, clip=80.0, eps=1e-12):
 def refine_theta_zhong(g_fixed, Z, T, delta, theta0, clip=80.0, eps=1e-300):
     """Exact profile-likelihood correction of theta (Breslow, no ties),
     holding g FIXED as an offset -- the Cox-partial-likelihood analog of
-    FlexiHaz's own refine_theta (run_reps.py), which does the same thing for
+    FLEXI-Haz's own refine_theta (run_reps.py), which does the same thing for
     the piecewise-exponential likelihood. Both exist for the same reason:
     joint (theta,g) optimization by SGD/Adam does not exactly satisfy the
     theta score equation at convergence, especially once g is flexible

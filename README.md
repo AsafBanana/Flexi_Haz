@@ -1,26 +1,31 @@
 # FLEXI-Haz
 
-**FLEXI-Haz** is a Python package for flexible neural survival analysis
-with support for both partially linear and fully nonparametric hazard
-models.
+**FLEXI-Haz** is a Python package for flexible neural survival analysis.
+It supports both partially linear and fully nonparametric hazard models.
 
-The package builds on the partially linear FLEXI-Haz methodology of Ben
-Arie and Gorfine (2025),
+**Partially linear model:**
 
 $$
 \log h(t \mid X,Z)=\theta^\top Z+g(t,X).
 $$
 
-where selected covariates $Z$ retain interpretable, time-constant
-log-hazard effects while a neural network $g(t,X)$ captures nonlinear
-covariate effects, time dependence, and time-covariate interactions. The
-package also provides a fully nonparametric variant,
+Here, $Z$ has interpretable time-constant log-hazard effects, while the
+neural network $g(t,X)$ captures nonlinear and time-dependent effects.
+
+**Fully nonparametric model:**
 
 $$
 \log h(t \mid W)=g(t,W).
 $$
 
-in which all covariates are modeled flexibly by the neural network.
+Here all covariates are modeled flexibly, with no separate $\theta$
+parameter.
+
+The [accompanying paper](https://arxiv.org/abs/2512.10570) develops the
+partially linear methodology and theory. Version 0.2 fits both models;
+$\theta$ standard errors and confidence intervals apply only to the
+partially linear model. Point predictions are available, but
+survival-curve confidence intervals are not yet part of the pip package.
 
 This repository contains the reusable Python implementation, tests, and
 reproducible code for the two simulation settings and the Rotterdam
@@ -49,9 +54,7 @@ theoretical background, the methodology and the full experimental design.
 -   Hazard, cumulative-hazard, and survival prediction.
 -   Optuna-based hyperparameter tuning with single-split or K-fold
     validation.
--   Reproducible simulation and real-data experiments comparing FLEXI-Haz
-    with the partially linear neural proportional-hazards model of Zhong
-    et al. (2022), fitted with the same estimator (`model_type="zhong"`).
+-   Reproducible experiments accompanying the FLEXI-Haz paper.
 
 ## Repository structure
 
@@ -108,8 +111,10 @@ additionally need `scikit-survival` for the prediction metrics of setting 2
 
 ### Partially linear FLEXI-Haz
 
-Supply the flexible covariates through `X` and the covariates whose
-effects should remain linear through `Z`.
+Here `T` is the observed time (event or censoring), `delta` the event
+indicator (1 = event, 0 = censored), `X` the covariates modeled flexibly,
+`Z` the covariates whose effects should remain linear (one row per subject
+in each), and `tau` the time horizon, at which longer follow-up is censored.
 
 ```python
 import numpy as np
@@ -121,8 +126,8 @@ model = FlexiHazardModel(
     learning_rate=1e-3,
     three_phase_lr=True,
     batch_size=16**4,
-    max_epochs=None,   # 500 for the default model, 5000 for model_type="zhong"
-    patience=None,     # 30 for the default model, 35 for model_type="zhong"
+    max_epochs=None,
+    patience=None,
     standardize=True,
     refine_theta=True,
     compute_theta_variance=True,
@@ -131,6 +136,7 @@ model = FlexiHazardModel(
 )
 
 model.fit(T, delta, X, Z=Z)
+print(model.theta_summary(alpha=0.05))
 
 times = np.linspace(0.0, tau, 100)
 survival = model.predict_survival(
@@ -138,8 +144,6 @@ survival = model.predict_survival(
     times=times,
     Z_new=Z_test,
 )
-
-print(model.theta_summary(alpha=0.05))
 ```
 
 The fitted log-hazard has the form
@@ -161,8 +165,8 @@ model_np = FlexiHazardModel(
     tau=tau,
     hidden_layers=(64, 64),
     learning_rate=1e-3,
-    max_epochs=None,   # 500 for the default model, 5000 for model_type="zhong"
-    patience=None,     # 30 for the default model, 35 for model_type="zhong"
+    max_epochs=None,
+    patience=None,
     standardize=True,
     scale_time=True,
     seed=1,
@@ -178,21 +182,8 @@ survival_np = model_np.predict_survival(
 )
 ```
 
-### Zhong et al. (2022) comparator
-
-The partially linear Cox model of Zhong, Mueller and Wang (2022),
-$h(t \mid X,Z)=h_0(t)\exp\{\theta^\top Z+g(X)\}$, is fitted with the same
-estimator: pass `model_type="zhong"`. Training is full-batch on the Breslow
-partial likelihood, the projection networks for the standard errors are
-additive in `X` and `t`, and `theta` can be refined by profiling the partial
-likelihood with `g` fixed.
-
-```python
-model_z = FlexiHazardModel(model_type="zhong", hidden_layers=(64, 64), learning_rate=1e-3,
-                           three_phase_lr=False, refine_theta=False, seed=1)
-model_z.fit(T, delta, X, Z=Z)
-print(model_z.theta_summary(alpha=0.05))
-```
+With `Z=None`, all predictors enter the neural component; no separate θ
+estimate or θ confidence interval is produced.
 
 ### Hyperparameter tuning
 
@@ -281,6 +272,22 @@ The package is internally divided into focused modules:
 | `utils.py` | Device and reproducibility utilities |
 | `exceptions.py` | Package-specific exceptions |
 
+## Optional: Zhong et al. (2022) Comparator
+
+The partially linear Cox model of Zhong, Mueller and Wang (2022),
+$h(t \mid X,Z)=h_0(t)\exp\{\theta^\top Z+g(X)\}$, is fitted with the same
+estimator: pass `model_type="zhong"`. Training is full-batch on the Breslow
+partial likelihood, the projection networks for the standard errors are
+additive in `X` and `t`, and `theta` can be refined by profiling the partial
+likelihood with `g` fixed.
+
+```python
+model_z = FlexiHazardModel(model_type="zhong", hidden_layers=(64, 64), learning_rate=1e-3,
+                           three_phase_lr=False, refine_theta=False, seed=1)
+model_z.fit(T, delta, X, Z=Z)
+print(model_z.theta_summary(alpha=0.05))
+```
+
 ## Experiments
 
 Three reproducible evaluations under `experiments/`, all comparing partially
@@ -330,9 +337,8 @@ regenerated by those commands.
 
 ## References
 
--   Ben Arie, A. and Gorfine, M. (2025). *Flexible deep neural networks
-    for partially linear survival data: Estimation and survival
-    inference*. arXiv:2512.10570.
+-   Ben Arie, A. and Gorfine, M. (2025). *FLEXI-Haz: Semiparametric Deep
+    Survival Inference Beyond Proportional Hazards*. arXiv:2512.10570.
 -   Cox, D. R. (1972). Regression models and life-tables. *Journal of
     the Royal Statistical Society: Series B*, 34(2), 187-220.
 -   Zhong, Q., Mueller, J., and Wang, J.-L. (2022). Deep learning for
@@ -344,6 +350,12 @@ regenerated by those commands.
 A `CITATION.cff` file is provided for citing the software. The citation
 information can be updated when the accompanying FLEXI-Haz paper is
 published.
+
+## Credits
+
+The FLEXI-Haz methodological paper is by Asaf Ben Arie and Malka Gorfine.
+Package contributors: Asaf Ben Arie, Gal Zwaygel, Matan Bar Tov,
+and Malka Gorfine.
 
 ## License
 

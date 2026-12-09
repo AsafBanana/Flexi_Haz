@@ -54,7 +54,7 @@ from zhong_ph_prod import (  # noqa: E402
 
 K = 5
 # projection-net TRAINING batch (prediction still uses PROJ_BATCH); overridable
-# via --proj-batch-size so it can scale with n like the FlexiHaz n-sweeps.
+# via --proj-batch-size so it can scale with n like the FLEXI-Haz n-sweeps.
 # The main CoxPHDNN is full-batch (Breslow loss over the whole train split),
 # so there is no main-net batch to scale.
 PROJ_TRAIN_BATCH = PROJ_BATCH
@@ -88,7 +88,7 @@ def fit_one_trial(hidden_layers, lr_phases, init_seed, X_scaled, Z_scaled, T, de
     # best_val/best_state are NOT reset per phase -- they carry across all
     # phases, so a later (lower-LR) phase's early stopping only ever accepts
     # a model that is better than anything seen so far in the WHOLE run, not
-    # just within that phase (matching the fix validated in the FlexiHaz
+    # just within that phase (matching the fix validated in the FLEXI-Haz
     # full-batch/SGD diagnostic).
     best_val = float("inf")
     best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}

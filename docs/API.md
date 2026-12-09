@@ -38,6 +38,8 @@ $$
 
 All covariates to be modeled flexibly are passed through the `X` argument, named `W` above only for clarity.
 
+Inference for $\theta$ applies only to the partially linear model (`Z` supplied).
+
 ## Constructor defaults
 
 The current constructor is:

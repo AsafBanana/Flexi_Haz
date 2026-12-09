@@ -6,6 +6,41 @@ The format follows the principles of Keep a Changelog. Version numbers follow se
 
 ## [Unreleased]
 
+### Documentation revisions
+
+- **Method name written "FLEXI-Haz" everywhere in prose** (one changelog line; comments and docstrings in
+  four scripts under `experiments/setting1/`).
+  - Why: match the spelling of the method and the paper. Technical identifiers (`flexihaz`, class names,
+    `FLEXIHAZ_SOURCE_DIR`) are unchanged.
+  - Check: `git grep` finds no other prose spelling.
+  - Results change: no (comments and text only).
+- **PyPI page revised** (`README_PYPI.md`).
+  - Why: present FLEXI-Haz rather than the comparator, and describe both model formulations accurately.
+  - What: new two-model introduction; CPU heading renamed; inputs of the quick start defined,
+    `theta_summary()` moved next to `fit()`, comments about `model_type="zhong"` removed; note on `Z=None`;
+    the Zhong et al. text taken out of the quick start and replaced by a short "Optional: Zhong et al. (2022)
+    Comparator" section linking to the full description on GitHub (plus one sentence under "Documentation and
+    links"); paper link added first; survival-curve intervals labelled as research code
+    not included in the pip release; new "Credits" section.
+  - Check: the page rendered with `readme_renderer`.
+  - Results change: no (text only).
+- **GitHub front page revised** (`README.md`).
+  - Why: keep it in step with the PyPI page.
+  - What: same two-model introduction, quick-start edits and "Credits" section as the PyPI page; the Zhong
+    et al. subsection moved out of the quick start into its own section "Optional: Zhong et al. (2022)
+    Comparator" (full text and example kept, after "Package interface"); last "Main features" bullet
+    replaced; current paper title under "References".
+  - Check: read through; the quick start no longer mentions Zhong.
+  - Results change: no (text only).
+- **API reference: scope of θ inference stated** (`docs/API.md`), after the two model definitions.
+  - Why: no θ is estimated without `Z`, so there is nothing to give intervals for.
+  - Check: `theta_summary()` raises `InputValidationError` when the model was fitted without `Z`.
+  - Results change: no (text only).
+- **`CITATION.cff`: `version` 0.1.0 → 0.2.0, `date-released` 2026-09-09 → 2026-12-05.**
+  - Why: the file still described the release before this one.
+  - Check: `version` equals `flexihaz.__version__`.
+  - Results change: no (metadata only).
+
 ### Release preparation (since 0717ae1)
 
 Every change made while preparing the PyPI release, relative to upstream commit `0717ae1`.
@@ -18,7 +53,7 @@ Each entry says what changed, why, which test proves it, and whether results cha
   - Why: lock the package's numerical output on the unmodified code before any fix, so later changes
     cannot move results silently.
   - How: refits three small cases on a stored 200-subject dataset and compares with outputs recorded on
-    `0717ae1`. The cases are FlexiHaz with Z, FlexiHaz without Z, and `model_type="zhong"`. The compared
+    `0717ae1`. The cases are FLEXI-Haz with Z, FLEXI-Haz without Z, and `model_type="zhong"`. The compared
     outputs are θ̂, SE, 95% CI, the Cox warm-start θ, and survival or hazard on a 3×5 grid.
   - Tolerances are the same on every machine: θ̂ ±0.01, SE ±5%, CI ±0.02, survival ±0.01, hazard ±2%.
   - The data files are small test fixtures and are not part of the installed package.
