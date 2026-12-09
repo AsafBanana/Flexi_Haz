@@ -263,7 +263,7 @@ The package is internally divided into focused modules:
 | Module | Purpose |
 | --- | --- |
 | `estimator.py` | Main estimator, fitting procedure, prediction, and linear-coefficient procedures |
-| `networks.py` | Networks for the hazard component and the residual projections (joint and additive) |
+| `networks.py` | Networks for the hazard component (FLEXI-Haz and Zhong) and the residual projections (joint and additive) |
 | `data.py` | Time-grid and expanded interval-level dataset construction |
 | `preprocessing.py` | Input validation, administrative truncation, and standardization |
 | `loss.py` | Discretized negative full log-likelihood; Breslow negative partial log-likelihood |
@@ -271,6 +271,22 @@ The package is internally divided into focused modules:
 | `tuning.py` | Optuna-based hyperparameter tuning |
 | `utils.py` | Device and reproducibility utilities |
 | `exceptions.py` | Package-specific exceptions |
+
+## Optional: Zhong et al. (2022) Comparator
+
+The partially linear Cox model of Zhong, Mueller and Wang (2022),
+$h(t \mid X,Z)=h_0(t)\exp\{\theta^\top Z+g(X)\}$, is fitted with the same
+estimator: pass `model_type="zhong"`. Training is full-batch on the Breslow
+partial likelihood, the projection networks for the standard errors are
+additive in `X` and `t`, and `theta` can be refined by profiling the partial
+likelihood with `g` fixed.
+
+```python
+model_z = FlexiHazardModel(model_type="zhong", hidden_layers=(64, 64), learning_rate=1e-3,
+                           three_phase_lr=False, refine_theta=False, seed=1)
+model_z.fit(T, delta, X, Z=Z)
+print(model_z.theta_summary(alpha=0.05))
+```
 
 ## Experiments
 

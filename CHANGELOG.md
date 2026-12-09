@@ -18,18 +18,19 @@ The format follows the principles of Keep a Changelog. Version numbers follow se
   - Why: present FLEXI-Haz rather than the comparator, and describe both model formulations accurately.
   - What: new two-model introduction; CPU heading renamed; inputs of the quick start defined,
     `theta_summary()` moved next to `fit()`, comments about `model_type="zhong"` removed; note on `Z=None`;
-    the Zhong et al. subsection removed (still documented in `docs/API.md`), replaced by one sentence under
-    "Documentation and links"; paper link added first; survival-curve intervals labelled as research code
+    the Zhong et al. text taken out of the quick start and replaced by a short "Optional: Zhong et al. (2022)
+    Comparator" section linking to the full description on GitHub (plus one sentence under "Documentation and
+    links"); paper link added first; survival-curve intervals labelled as research code
     not included in the pip release; new "Credits" section.
   - Check: the page rendered with `readme_renderer`.
   - Results change: no (text only).
 - **GitHub front page revised** (`README.md`).
   - Why: keep it in step with the PyPI page.
   - What: same two-model introduction, quick-start edits and "Credits" section as the PyPI page; the Zhong
-    et al. quick-start subsection and the other mentions outside "Experiments" and "References" removed
-    (still documented in `docs/API.md`); last "Main features" bullet replaced; current paper title under
-    "References".
-  - Check: read through; `git grep -i zhong README.md` finds only "Experiments" and "References".
+    et al. subsection moved out of the quick start into its own section "Optional: Zhong et al. (2022)
+    Comparator" (full text and example kept, after "Package interface"); last "Main features" bullet
+    replaced; current paper title under "References".
+  - Check: read through; the quick start no longer mentions Zhong.
   - Results change: no (text only).
 - **API reference: scope of θ inference stated** (`docs/API.md`), after the two model definitions.
   - Why: no θ is estimated without `Z`, so there is nothing to give intervals for.

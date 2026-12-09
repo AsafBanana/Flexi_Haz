@@ -162,6 +162,15 @@ print(result["best_value"])
 Supplying `Z` tunes the partially linear model. Setting `Z=None` tunes
 the fully nonparametric model.
 
+## Optional: Zhong et al. (2022) Comparator
+
+The partially linear Cox model of Zhong, Mueller and Wang (2022) can be
+fitted with the same estimator by passing `model_type="zhong"`. See the
+[full description and example](https://github.com/AsafBanana/Flexi_Haz#optional-zhong-et-al-2022-comparator)
+on GitHub, and the
+[API reference](https://github.com/AsafBanana/Flexi_Haz/blob/main/docs/API.md#zhong-et-al-2022-proportional-hazards-model)
+for the options.
+
 ## Documentation and links
 
 - [Paper](https://arxiv.org/abs/2512.10570): FLEXI-Haz: Semiparametric Deep
